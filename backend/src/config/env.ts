@@ -36,8 +36,11 @@ if (isProduction) {
   if (jwtSecret === DEV_JWT_FALLBACK) {
     problems.push('JWT_SECRET is still the development fallback — set a strong secret');
   }
-  if (mongodbUri.includes('localhost') || mongodbUri.includes('127.0.0.1')) {
-    problems.push('MONGODB_URI must point at a managed database (not localhost) in production');
+  const allowLocalMongo = optional('ALLOW_LOCAL_MONGODB', 'false') === 'true';
+  if (!allowLocalMongo && (mongodbUri.includes('localhost') || mongodbUri.includes('127.0.0.1'))) {
+    problems.push(
+      'MONGODB_URI must point at a managed database (not localhost) in production (set ALLOW_LOCAL_MONGODB=true for self-hosted VM MongoDB)'
+    );
   }
   if (frontendUrlRaw && !frontendUrlRaw.startsWith('https://')) {
     problems.push('FRONTEND_URL must be an https origin in production');
